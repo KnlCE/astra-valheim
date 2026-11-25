@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "started",
+    "amount",
+    "source",
+    "distance_m",
+    "tool_tier"
+  ],
+  "properties": {
+    "started": {
+      "type": "boolean"
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "tree",
+        "log",
+        "small_tree",
+        "rock",
+        "deposit",
+        "pickable",
+        "drop"
+      ],
+      "description": "What you go to first (small_tree: a small tree or a stump)"
+    },
+    "distance_m": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "tool_tier": {
+      "type": "integer",
+      "minimum": -1,
+      "maximum": 10,
+      "description": "-1: your hands"
+    }
+  }
+}

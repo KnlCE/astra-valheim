@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "given",
+    "left_in_bag"
+  ],
+  "properties": {
+    "given": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999
+    },
+    "left_in_bag": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 99999
+    }
+  }
+}

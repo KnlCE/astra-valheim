@@ -1,0 +1,24 @@
+bin/
+obj/
+GameDir.props.user
+# What tools/fetch.sh downloads, and what tools/make-astra-gi.sh writes
+nuget-local/*
+!nuget-local/.gitkeep
+foundation/
+astra-gi.zip
+# IL2CPP only: the interop assemblies BepInEx 6 generates from the game's own files, and the game's
+# own assemblies. They are the game's, never yours to publish: build against them where they are
+# (the game's Astra profile, -p:GameDir=…) and never commit a copy. prebuilt/ is the opposite: YOUR
+# built plugin and its marker, which an IL2CPP integration commits so the release workflow can pack it.
+interop/
+BepInEx/
+Il2Cpp*.dll
+Assembly-CSharp*.dll
+UnityEngine*.dll
+Unity.*.dll
+*.astrapack
+*.astrapack.part
+# The owner's bought KAWAII Animations clips: never in git (they live compiled into the companion
+# engine only; animpack/LICENSES.md). Kept as a guard against a stray copy.
+animpack/clips/ka_*
+@KA_*

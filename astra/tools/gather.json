@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "resource"
+  ],
+  "properties": {
+    "resource": {
+      "type": "string",
+      "enum": [
+        "wood",
+        "fine_wood",
+        "core_wood",
+        "elder_bark",
+        "stone",
+        "flint",
+        "resin",
+        "copper_ore",
+        "tin_ore",
+        "iron_scrap",
+        "silver_ore",
+        "obsidian",
+        "crystal",
+        "raspberries",
+        "blueberries",
+        "cloudberries",
+        "mushroom",
+        "thistle",
+        "dandelion"
+      ],
+      "description": "What to gather"
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "description": "How many (20 if not said)"
+    }
+  }
+}

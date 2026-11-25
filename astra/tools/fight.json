@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "order"
+  ],
+  "properties": {
+    "order": {
+      "type": "string",
+      "enum": [
+        "attacker",
+        "nearest",
+        "guard",
+        "stop_guard"
+      ],
+      "description": "attacker: the creature after the player (none: unknown_target); nearest: the nearest enemy; guard: fight off what comes for the player until told to stop; stop_guard"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "biome",
+    "time_of_day",
+    "day",
+    "weather",
+    "health_pct",
+    "place",
+    "enemies_near",
+    "rested"
+  ],
+  "properties": {
+    "biome": {
+      "type": "string",
+      "enum": [
+        "meadows",
+        "black_forest",
+        "swamp",
+        "mountain",
+        "plains",
+        "ocean",
+        "mistlands",
+        "ashlands",
+        "deep_north",
+        "unknown"
+      ]
+    },
+    "time_of_day": {
+      "type": "string",
+      "enum": [
+        "morning",
+        "afternoon",
+        "evening",
+        "night",
+        "day"
+      ]
+    },
+    "day": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The world's day number"
+    },
+    "weather": {
+      "type": "string",
+      "enum": [
+        "clear",
+        "rain",
+        "storm",
+        "snow",
+        "snowstorm",
+        "fog",
+        "ash",
+        "boss",
+        "underground",
+        "other",
+        "unknown"
+      ]
+    },
+    "health_pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "The player's health, in steps of 5"
+    },
+    "place": {
+      "type": "string",
+      "enum": [
+        "outdoors",
+        "sheltered",
+        "dungeon",
+        "ship"
+      ]
+    },
+    "enemies_near": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Creatures that fight a Viking within 30 m"
+    },
+    "rested": {
+      "type": "boolean",
+      "description": "The player has the Rested effect"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+name: release
+# On a pushed tag "v*": build this integration from PUBLIC inputs only, attest the zip and attach
+# astra-gi.zip — the one file Astra installs — to that tag's GitHub release. The inputs: NuGet
+# packages pinned by packages.lock.json, and the Astra foundation's release files (its SDK, and its
+# zip with BepInEx), each checked against the SHA-256 tools/fetch.sh pins. This workflow never
+# touches the game's files, and never could: GitHub Actions has no copy of the game. So keep GameDir
+# empty and reach the game's types through Astra.Sdk.GameType.
+#
+# The attestation is GitHub's signed statement that THIS workflow, in THIS repository, made this
+# exact zip from the tagged commit. Astra's Workshop takes a release only with one, signed by this
+# file — so keep the file's name and path, the attestation step and the permissions it signs with.
+# Anyone can check a release:
+#   gh attestation verify astra-gi.zip --repo <owner>/<repository> \
+#     --signer-workflow <owner>/<repository>/.github/workflows/release.yml
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# Every action is pinned by its COMMIT, never a tag a third party can move, because this job may
+# write to the repository. The comment names the release that commit is; to update one, take the
+# commit of a newer release (gh api repos/<owner>/<action>/commits/<tag> -q .sha).
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # attach astra-gi.zip to the tag's release
+      id-token: write        # the attestation's keyless signing identity (GitHub's OIDC token)
+      attestations: write    # store the attestation on GitHub
+    steps:
+      - name: Check out this integration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: The tag, the .csproj, astra-gi.toml and astra-item.toml name one version
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "<Version>$v</Version>" AstraValheim.csproj || { echo "::error::the tag says $v; <Version> in AstraValheim.csproj does not"; exit 1; }
+          grep -Eq "^version = \"$v\"" astra-gi.toml || { echo "::error::the tag says $v; [integration].version in astra-gi.toml does not"; exit 1; }
+          grep -Eq "^version = \"$v\"" astra-item.toml || { echo "::error::the tag says $v; version in astra-item.toml does not"; exit 1; }
+
+      - name: Fetch the Astra SDK and the foundation (digest-checked)
+        run: bash tools/fetch.sh
+
+      - name: Restore (locked — packages.lock.json pins every package)
+        run: dotnet restore --locked-mode
+
+      - name: Build
+        run: dotnet build -c Release --no-restore -p:TreatWarningsAsErrors=true
+
+      - name: Lay out astra-gi.zip
+        run: bash tools/make-astra-gi.sh
+
+      - name: List astra-gi.zip's entries, and its SHA-256
+        run: |
+          unzip -l astra-gi.zip
+          sha256sum astra-gi.zip
+
+      # Keep this step BEFORE the release step: a zip that could not be attested is never published.
+      - name: Attest astra-gi.zip's build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: astra-gi.zip
+
+      - name: Attach astra-gi.zip to the release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          files: astra-gi.zip

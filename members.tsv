@@ -1,0 +1,189 @@
+# Every name Astra for Valheim reads from the game, for astra-bepinex's check-game-members:
+#   dotnet run --project ../astra-bepinex/tools/check-game-members -- check "<Valheim>/valheim_Data/Managed" members.tsv
+# Run it after every Valheim update: a renamed member does not crash the plugin, it quietly reads as
+# its default (the plugin also names every miss once in BepInEx/LogOutput.log).
+#
+# Last run: 2026-11-25, Steam build 26870846 (Valheim 1.0.21): 147/147 PASS (check-game-members with prefer-assembly).
+#
+# Not covered by this tool (it checks fields, properties and parameterless instance methods only), so
+# check them by hand after an update (all present in build 26870846, read with MetadataLoadContext):
+#   ZInput.GetButtonDown(string)                                  static, Boolean (assembly_utils)
+#   Chat.SetNpcText(GameObject, Vector3, float, float, string, string, bool)
+#   Chat.ClearNpcText(GameObject)                                 (a ClearNpcText(NpcText) overload too)
+#   Localization.Localize(string)                                 String (assembly_guiutils; 3 overloads)
+# and, for Astra Link (ValheimLink, Enemies, MapPins):
+#   Character.GetAllCharacters()                                  static, List<Character>
+#   ZoneSystem.GetGlobalKey(string)                               Boolean (read only; defeated_<boss>)
+#   Game.IsPaused()  Menu.IsVisible()                             static, Boolean
+#   Minimap.AddPin(Vector3, PinType, string, bool save, bool isChecked, long, PlatformUserID)  PinData
+#   Minimap.RemovePin(PinData)                                    (a RemovePin(Vector3, float) overload too)
+#   Minimap+PinType: Icon0..Icon4 by name (Icon4 = 6); Heightmap+Biome flags; Character+Faction names
+# and, for her bag (HerBag) and her work (Work, Sources, Navigation):
+#   Inventory(string, Sprite, int, int)  ZPackage()  ZPackage(string)  (constructors)
+#   Inventory.Save(ZPackage) / Load(ZPackage) / AddItem(ItemData) / CanAddItem(ItemData, int) / RemoveItem(ItemData, int)
+#   HitData()  HitData.SetAttacker(Character)
+#   TreeBase / TreeLog / Destructible / MineRock / MineRock5 .Damage(HitData)
+#   ZNetView.InvokeRPC(string, object[])  ("RPC_Pick" with one int: Pickable's own RPC)
+#   ItemDrop.CanPickup(bool)  ItemDrop.RequestOwn()  ItemDrop.Load()  ZNetScene.Destroy(GameObject)
+#   Pathfinding.GetPath(Vector3, Vector3, List<Vector3>, AgentType, bool, bool, bool)  Pathfinding+AgentType.HumanoidNoSwim
+#   ObjectDB.GetItemPrefab(string)
+# and, for her fights (Fight):
+#   Character.Damage(HitData)  HitData+DamageTypes.Modify(float)  (BaseAI.IsEnemy is above)
+#
+# Valheim's code is assembly_valheim, not Assembly-CSharp, and another of its assemblies has a type
+# named Character too: types are looked for here first.
+# prefer-assembly: assembly_valheim
+#
+# Type          Member              Kind      ExpectedType
+Player          -                   type      -
+Player          m_localPlayer       static    Player
+Player          m_hovering          instance  GameObject
+Player          m_attachPoint       instance  Transform
+Player          IsOnGround          method0   Boolean
+Player          IsDead              method0   Boolean
+Player          IsCrouching         method0   Boolean
+Player          IsSitting           method0   Boolean
+Player          IsAttached          method0   Boolean
+Player          IsAttachedToShip    method0   Boolean
+Player          InBed               method0   Boolean
+Player          IsSleeping          method0   Boolean
+Player          IsSwimming          method0   Boolean
+Player          InInterior          method0   Boolean
+Player          InShelter           method0   Boolean
+Player          IsTargeted          method0   Boolean
+Player          IsEncumbered        method0   Boolean
+Player          TakeInput           method0   Boolean
+Player          GetHeight           method0   Single
+Player          InIntro             method0   Boolean
+Player          IsTeleporting       method0   Boolean
+Player          GetHeadPoint        method0   Vector3
+Player          GetStandingOnShip   method0   Ship
+Player          GetHealth           method0   Single
+Player          GetMaxHealth        method0   Single
+Player          GetStaminaPercentage method0  Single
+Player          GetFoods            method0   List`1
+Player          GetSEMan            method0   SEMan
+Player          GetCurrentBiome     method0   Biome
+Player          InCutscene          method0   Boolean
+Ship            -                   type      -
+Sadle           -                   type      -
+Character       -                   type      -
+Character       m_maxAirAltitude    instance  Single
+Character       c_MinFallHeight     static    Single
+Character       m_name              instance  String
+Character       m_faction           instance  Faction
+Character       IsPlayer            method0   Boolean
+Character       IsDead              method0   Boolean
+Character       IsTamed             method0   Boolean
+Character       IsBoss              method0   Boolean
+Character       GetLevel            method0   Int32
+SEMan           m_statusEffectsHashSet instance HashSet`1
+SEMan           s_statusEffectRested static   Int32
+SEMan           s_statusEffectWet   static    Int32
+SEMan           s_statusEffectCold  static    Int32
+SEMan           s_statusEffectFreezing static Int32
+GameCamera      instance            static    GameCamera
+GameCamera      m_camera            instance  Camera
+EnvMan          instance            static    EnvMan
+EnvMan          m_dirLight          instance  Light
+EnvMan          s_isNight           static    Boolean
+EnvMan          s_isCold            static    Boolean
+EnvMan          s_isFreezing        static    Boolean
+EnvMan          s_isWet             static    Boolean
+EnvMan          m_smoothDayFraction instance  Single
+EnvMan          m_dayLengthSec      instance  Int64
+EnvMan          m_currentEnv        instance  EnvSetup
+EnvMan          GetDay              method0   Int32
+EnvSetup        m_name              instance  String
+ZoneSystem      instance            static    ZoneSystem
+ZNet            instance            static    ZNet
+Game            -                   type      -
+Menu            -                   type      -
+Minimap         instance            static    Minimap
+Minimap         m_pins              instance  List`1
+Chat            instance            static    Chat
+Localization    instance            static    Localization
+BaseAI          -                   type      -
+MonsterAI       -                   type      -
+# Her bag (HerBag): a Valheim Inventory kept in your character's own data.
+Inventory       -                   type      -
+Inventory       GetAllItems         method0   List`1
+Inventory       GetEmptySlots       method0   Int32
+ZPackage        GetBase64           method0   String
+Humanoid        GetInventory        method0   Inventory
+ItemData        Clone               method0   ItemData
+ItemData        GetDamage           method0   DamageTypes
+ItemData        m_stack             instance  Int32
+ItemData        m_durability        instance  Single
+ItemData        m_equipped          instance  Boolean
+ItemData        m_shared            instance  SharedData
+ItemData        m_dropPrefab        instance  GameObject
+ItemData        m_worldLevel        instance  Int32
+SharedData      m_toolTier          instance  Int32
+SharedData      m_useDurability     instance  Boolean
+SharedData      m_useDurabilityDrain instance Single
+SharedData      m_maxStackSize      instance  Int32
+Player          m_customData        instance  Dictionary`2
+ObjectDB        instance            static    ObjectDB
+# Her work (Work, Sources, Navigation): what gives what, the hit, the pick-up, the way there.
+TreeBase        m_dropWhenDestroyed instance  DropTable
+TreeBase        m_logPrefab         instance  GameObject
+TreeBase        m_damageModifiers   instance  DamageModifiers
+TreeBase        m_minToolTier       instance  Int32
+TreeLog         m_dropWhenDestroyed instance  DropTable
+TreeLog         m_subLogPrefab      instance  GameObject
+TreeLog         m_damages           instance  DamageModifiers
+TreeLog         m_minToolTier       instance  Int32
+Destructible    m_spawnWhenDestroyed instance GameObject
+Destructible    m_damages           instance  DamageModifiers
+Destructible    m_minToolTier       instance  Int32
+Destructible    m_destructibleType  instance  DestructibleType
+Destructible    m_destroyed         instance  Boolean
+DropOnDestroyed m_dropWhenDestroyed instance  DropTable
+MineRock        m_dropItems         instance  DropTable
+MineRock        m_damageModifiers   instance  DamageModifiers
+MineRock        m_minToolTier       instance  Int32
+MineRock5       m_dropItems         instance  DropTable
+MineRock5       m_damageModifiers   instance  DamageModifiers
+MineRock5       m_minToolTier       instance  Int32
+Pickable        m_itemPrefab        instance  GameObject
+Pickable        m_extraDrops        instance  DropTable
+Pickable        m_aggravateRange    instance  Single
+Pickable        CanBePicked         method0   Boolean
+DropTable       m_drops             instance  List`1
+DropData        m_item              instance  GameObject
+DamageModifiers m_chop              instance  DamageModifier
+DamageModifiers m_pickaxe           instance  DamageModifier
+DamageTypes     m_chop              instance  Single
+DamageTypes     m_pickaxe           instance  Single
+HitData         m_damage            instance  DamageTypes
+HitData         m_toolTier          instance  Int16
+HitData         m_point             instance  Vector3
+HitData         m_dir               instance  Vector3
+HitData         m_hitCollider       instance  Collider
+HitData         m_itemWorldLevel    instance  Byte
+ItemDrop        s_instances         static    List`1
+ItemDrop        m_itemData          instance  ItemData
+ItemDrop        m_autoPickup        instance  Boolean
+ZNetView        IsValid             method0   Boolean
+ZNetScene       instance            static    ZNetScene
+Pathfinding     instance            static    Pathfinding
+MineRock        m_areaRoot          instance  GameObject
+# Her fights (Fight): whom a creature is after, where a blow lands, her weapon's push and reach.
+BaseAI          GetTargetCreature   method0   Character
+Character       GetCenterPoint      method0   Vector3
+Character       GetRadius           method0   Single
+DamageTypes     GetTotalDamage      method0   Single
+SharedData      m_attackForce       instance  Single
+SharedData      m_skillType         instance  SkillType
+SharedData      m_attack            instance  Attack
+Attack          m_attackRange       instance  Single
+HitData         m_pushForce         instance  Single
+HitData         m_skill             instance  SkillType
+HitData         m_blockable         instance  Boolean
+HitData         m_dodgeable         instance  Boolean
+Humanoid        m_unarmedWeapon     instance  ItemDrop
+# Her pin on your map (MapPins.Follow): moved, never re-added.
+PinData         m_pos               instance  Vector3
+# Near buildings (Sources.NearBuildings): only what a player built counts.
+Piece           IsPlacedByPlayer    method0   Boolean

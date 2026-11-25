@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "is_night",
+    "minutes",
+    "day"
+  ],
+  "properties": {
+    "is_night": {
+      "type": "boolean"
+    },
+    "minutes": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Real minutes until night, or until morning at night"
+    },
+    "day": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

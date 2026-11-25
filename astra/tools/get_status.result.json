@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "health_pct",
+    "stamina_pct",
+    "foods",
+    "rested",
+    "wet",
+    "cold",
+    "freezing",
+    "encumbered"
+  ],
+  "properties": {
+    "health_pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "stamina_pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "foods": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Food slots eaten"
+    },
+    "rested": {
+      "type": "boolean"
+    },
+    "wet": {
+      "type": "boolean"
+    },
+    "cold": {
+      "type": "boolean"
+    },
+    "freezing": {
+      "type": "boolean"
+    },
+    "encumbered": {
+      "type": "boolean"
+    }
+  }
+}

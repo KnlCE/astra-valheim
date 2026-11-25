@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "icon"
+  ],
+  "properties": {
+    "icon": {
+      "type": "string",
+      "enum": [
+        "fire",
+        "house",
+        "hammer",
+        "dot",
+        "portal"
+      ]
+    },
+    "at": {
+      "type": "string",
+      "enum": [
+        "player",
+        "her"
+      ],
+      "description": "Where the pin goes: the player's feet (the default) or yours (her)"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "The pin's name on the map"
+    }
+  }
+}

@@ -1,0 +1,354 @@
+# Astra for Valheim's own moves: a GAME PACK (astra-companion docs/animation-packs.md §5 (b)). It
+# switches on by itself while Valheim holds her, above whatever pack her character wears, and off
+# when the game lets go. It answers what the game says (README.md, "What she knows"):
+#
+# - tokens, raised once: `chop` / `mine` (a blow of her axe / pickaxe), `pick_up`, `strike` (a blow
+#   in a fight), `player_died`;
+# - facts, every frame: `carrying` (she walks back with what she gathered), `sitting`, `sleeping`
+#   (YOU sit or sleep, and she waits by you), `on_job` (she gathers, fights or guards for you),
+#   `fighting` (she is in a fight now), `unarmed` (bare-handed in it).
+#
+# Between two blows she stays in a stance (a fighter's, or a worker's) and never drops back to her
+# ordinary idle: the idle is where her desktop life plays (Agent Link's work windows, gestures),
+# and a fight that blinked into it between blows read as a fight with pauses.
+#
+# The action clips fade in over 0.15 s, not the default 0.6: a punch is shorter than a second, and
+# at 0.6 the motion was blended away before it showed.
+#
+# Every row is named `vh_…` so it never meets a row of the pack below by accident. The pack carries
+# no clip of its own: every row plays one of the engine's compiled-in GAME MOVES
+# (`builtin:nayu-anims/<file>`, astra-companion src/config/builtin/anims.rs), so the bought clips
+# among them never leave the engine as files. Where each comes from and its licence: LICENSES.md.
+# Built into an .astrapack by tools/make-animpack.py; tools/make-astra-gi.sh puts it in the release.
+
+[animpack]
+name    = "Valheim: work, fight, rest"
+kind    = "vrm"
+uid     = "knlce.valheim/actions"
+version = "0.2.0"
+owner   = "integration:knlce.valheim"
+games   = ["knlce.valheim"]
+
+[parameters]
+speed    = { type = "float", default = 0.0, body_relative = true }
+carrying = { type = "bool", default = false }
+sitting  = { type = "bool", default = false }
+sleeping = { type = "bool", default = false }
+on_job   = { type = "bool", default = false }
+unarmed  = { type = "bool", default = false }
+fighting = { type = "bool", default = false }
+
+# ── Clips ─────────────────────────────────────────────────────────────────────
+# Quaternius, Universal Animation Library 2 (CC0), compiled into the engine: the swing, the reach down, the carry.
+[[clips]]
+name   = "vh_chop"
+file   = "builtin:nayu-anims/ual_work.glb"
+source = "TreeChopping_Loop"
+speed  = 1.0                      # 0.97 s; starts at the wind-up (tools/roll-clip.py, 20 frames): the blow lands 0.45 s in (Work.BlowAt)
+fade   = 0.15
+
+[[clips]]
+name   = "vh_pick_up"
+file   = "builtin:nayu-anims/ual_work.glb"
+source = "Farm_Harvest"
+speed  = 1.6                      # 2.5 s → 1.6 s
+fade   = 0.15
+
+[[clips]]
+name   = "vh_carry_walk"
+file   = "builtin:nayu-anims/ual_work.glb"
+source = "Walk_Carry_Loop"
+loop   = true
+
+# Quaternius, Universal Animation Library (CC0), compiled into the engine: a full blow and back to guard, and a punch.
+[[clips]]
+name   = "vh_strike"
+file   = "builtin:nayu-anims/ual_fight.glb"
+source = "Sword_Attack"
+speed  = 1.15                     # 1.5 s → 1.3 s: one blow every 1.5 s (Fight.SwingEvery)
+fade   = 0.15
+
+[[clips]]
+name   = "vh_punch"
+file   = "builtin:nayu-anims/ual_fight.glb"
+source = "Punch_Cross"
+fade   = 0.12
+
+# KAWAII Animations (bought by the owner, compiled into the engine; LICENSES.md): down onto the ground and up again.
+[[clips]]
+name = "vh_sit_down"
+file = "builtin:nayu-anims/sit_floor_start.fbx"
+
+[[clips]]
+name = "vh_sit"
+file = "builtin:nayu-anims/sit_floor.fbx"
+loop = true
+
+[[clips]]
+name = "vh_sit_up"
+file = "builtin:nayu-anims/sit_floor_end.fbx"
+
+[[clips]]
+name = "vh_lie_down"
+file = "builtin:nayu-anims/sleep_start.fbx"
+
+[[clips]]
+name = "vh_sleep"
+file = "builtin:nayu-anims/sleep.fbx"
+loop = true
+
+[[clips]]
+name = "vh_get_up"
+file = "builtin:nayu-anims/sleep_end.fbx"
+
+[[clips]]
+name = "vh_shock"
+file = "builtin:nayu-anims/surprise.fbx"
+
+[[clips]]
+name = "vh_stance_fists"
+file = "builtin:nayu-anims/stance_fists.fbx"
+loop = true
+fade = 0.3
+
+[[clips]]
+name = "vh_stance_blade"
+file = "builtin:nayu-anims/stance_blade.fbx"
+loop = true
+fade = 0.3
+
+# Her worker's stance between two swings or reaches: standing easy, breathing (a plain idle that
+# is not her desktop idle, so none of her desktop life plays there). It was the swing's first frame
+# held, which is the axe raised: a strange pose with her right arm up.
+[[clips]]
+name   = "vh_work_ready"
+file   = "builtin:nayu-anims/ual_fight.glb"
+source = "Idle_Loop"
+loop   = true
+fade   = 0.3
+
+# ── Work: a blow per token, then back to her default ─────────────────────────
+# She stands still while she swings (Work holds her, and waits 0.35 s where she arrived first), so a
+# token never meets her walking; if she moves off mid-swing, the swing is cut rather than skated
+# across the ground. The cut is at 0.4 m/s, not 0.15: her measured speed is eased, and coming down
+# from a jog it stays above 0.15 for about a quarter of a second after she stopped.
+[states.vh_chop]
+clip = "vh_chop"
+loop = false
+[[states.vh_chop.transitions]]
+on = "clip_finished"
+to = "@default"
+[[states.vh_chop.transitions]]
+when = ["speed > 0.4"]
+to   = "@default"
+cut  = true
+
+# A pickaxe blow: the same swing for now (neither Quaternius library has a pickaxe; README).
+[states.vh_mine]
+clip = "vh_chop"
+loop = false
+[[states.vh_mine.transitions]]
+on = "clip_finished"
+to = "@default"
+[[states.vh_mine.transitions]]
+when = ["speed > 0.4"]
+to   = "@default"
+cut  = true
+
+[states.vh_pick_up]
+clip = "vh_pick_up"
+loop = false
+[[states.vh_pick_up.transitions]]
+on = "clip_finished"
+to = "@default"
+[[states.vh_pick_up.transitions]]
+when = ["speed > 0.4"]
+to   = "@default"
+cut  = true
+
+[states.vh_strike]
+clip = "vh_strike"
+loop = false
+[[states.vh_strike.transitions]]
+on = "clip_finished"
+to = "@default"
+[[states.vh_strike.transitions]]
+when = ["speed > 0.4"]
+to   = "@default"
+cut  = true
+
+[states.vh_punch]
+clip = "vh_punch"
+loop = false
+[[states.vh_punch.transitions]]
+on = "clip_finished"
+to = "@default"
+[[states.vh_punch.transitions]]
+when = ["speed > 0.4"]
+to   = "@default"
+cut  = true
+
+[[any]]
+id = "vh-chop"
+on = "chop"
+to = "vh_chop"
+
+[[any]]
+id = "vh-mine"
+on = "mine"
+to = "vh_mine"
+
+[[any]]
+id = "vh-pick-up"
+on = "pick_up"
+to = "vh_pick_up"
+
+[[any]]
+id   = "vh-strike"
+on   = "strike"
+when = ["!unarmed"]
+to   = "vh_strike"
+
+[[any]]
+id   = "vh-punch"
+on   = "strike"
+when = ["unarmed"]
+to   = "vh_punch"
+
+# ── Carrying: what she gathered in her arms on the way back ──────────────────
+# The walk is 0.65 m/s on the library's mannequin; on her shorter legs about 0.6. She walks back
+# loaded at 1.6 m/s (Work.CarryPace), the clip at up to 2.7× its pace.
+[states.vh_carry]
+[[states.vh_carry.variants]]
+loop  = true
+blend = { param = "speed", rate = "match", max_rate = 2.7, points = [
+  { clip = "vh_carry_walk", at = 0.6 },
+] }
+[[states.vh_carry.transitions]]
+when = ["speed < 0.08"]
+to   = "@default"
+
+[[any]]
+id   = "vh-carry"
+when = ["carrying", "speed > 0.15"]
+to   = "vh_carry"
+
+# ── Resting with you: you sit, she sits on the ground; you sleep, she lies down ─
+# Only once she stands still beside you (VikingBrain walks her up first), and never while she is on a
+# job: you sitting down at home is no reason for her to sit by the tree she is felling.
+[states.vh_sit]
+start = "vh_sit_down"
+clip  = "vh_sit"
+end   = "vh_sit_up"
+loop  = true
+[[states.vh_sit.transitions]]
+when = ["!sitting"]
+to   = "@default"
+[[states.vh_sit.transitions]]
+when = ["on_job"]
+to   = "@default"
+[[states.vh_sit.transitions]]
+when = ["speed > 0.15"]
+to   = "@default"
+cut  = true
+
+[states.vh_sleep]
+start = "vh_lie_down"
+clip  = "vh_sleep"
+end   = "vh_get_up"
+loop  = true
+[[states.vh_sleep.transitions]]
+when = ["!sleeping"]
+to   = "@default"
+[[states.vh_sleep.transitions]]
+when = ["on_job"]
+to   = "@default"
+[[states.vh_sleep.transitions]]
+when = ["speed > 0.15"]
+to   = "@default"
+cut  = true
+
+[[any]]
+id   = "vh-sit"
+when = ["sitting", "!sleeping", "!on_job", "speed < 0.08"]
+to   = "vh_sit"
+
+[[any]]
+id   = "vh-sleep"
+when = ["sleeping", "!on_job", "speed < 0.08"]
+to   = "vh_sleep"
+
+# ── You died: she starts ─────────────────────────────────────────────────────
+[states.vh_shock]
+clip = "vh_shock"
+loop = false
+[[states.vh_shock.transitions]]
+on = "clip_finished"
+to = "@default"
+[[states.vh_shock.transitions]]
+when = ["speed > 0.4"]
+to   = "@default"
+cut  = true
+
+[[any]]
+id = "vh-shock"
+on = "player_died"
+to = "vh_shock"
+
+# ── Stances: between blows, between swings ───────────────────────────────────
+# Never taken out of a blow, a swing or a reach (`except`): those end on their own, and land here.
+# Each is a STANDING pose, so each is left the moment she moves (her gait takes over from her
+# default state): without that she slid between two bushes with her legs still.
+[states.vh_stance_fists]
+clip = "vh_stance_fists"
+loop = true
+[[states.vh_stance_fists.transitions]]
+when = ["!fighting"]
+to   = "@default"
+[[states.vh_stance_fists.transitions]]
+when = ["speed > 0.15"]
+to   = "@default"
+[[states.vh_stance_fists.transitions]]
+when = ["!unarmed"]
+to   = "vh_stance_blade"
+
+[states.vh_stance_blade]
+clip = "vh_stance_blade"
+loop = true
+[[states.vh_stance_blade.transitions]]
+when = ["!fighting"]
+to   = "@default"
+[[states.vh_stance_blade.transitions]]
+when = ["speed > 0.15"]
+to   = "@default"
+[[states.vh_stance_blade.transitions]]
+when = ["unarmed"]
+to   = "vh_stance_fists"
+
+[states.vh_work_ready]
+clip = "vh_work_ready"
+loop = true
+[[states.vh_work_ready.transitions]]
+when = ["!on_job"]
+to   = "@default"
+[[states.vh_work_ready.transitions]]
+when = ["speed > 0.15"]
+to   = "@default"
+
+[[any]]
+id     = "vh-stance-fists"
+when   = ["fighting", "unarmed", "speed < 0.08"]
+to     = "vh_stance_fists"
+except = ["vh_punch", "vh_strike", "vh_stance_blade"]
+
+[[any]]
+id     = "vh-stance-blade"
+when   = ["fighting", "!unarmed", "speed < 0.08"]
+to     = "vh_stance_blade"
+except = ["vh_punch", "vh_strike", "vh_stance_fists"]
+
+[[any]]
+id     = "vh-work-ready"
+when   = ["on_job", "!fighting", "!carrying", "speed < 0.08"]
+to     = "vh_work_ready"
+except = ["vh_chop", "vh_mine", "vh_pick_up", "vh_punch", "vh_strike", "vh_shock"]

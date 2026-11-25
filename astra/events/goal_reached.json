@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "goal"
+  ],
+  "properties": {
+    "goal": {
+      "type": "string",
+      "enum": [
+        "eikthyr",
+        "the_elder",
+        "bonemass",
+        "moder",
+        "yagluth",
+        "seeker_queen",
+        "fader"
+      ],
+      "description": "The boss the world just saw defeated"
+    }
+  }
+}

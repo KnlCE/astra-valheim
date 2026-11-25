@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "item"
+  ],
+  "properties": {
+    "item": {
+      "type": "string",
+      "enum": [
+        "wood",
+        "fine_wood",
+        "core_wood",
+        "elder_bark",
+        "stone",
+        "flint",
+        "resin",
+        "coal",
+        "copper_ore",
+        "tin_ore",
+        "iron_scrap",
+        "silver_ore",
+        "black_metal_scrap",
+        "copper",
+        "tin",
+        "bronze",
+        "iron",
+        "silver",
+        "obsidian",
+        "crystal",
+        "leather_scraps",
+        "deer_hide",
+        "troll_hide",
+        "feathers",
+        "bone_fragments",
+        "raspberries",
+        "blueberries",
+        "cloudberries",
+        "mushroom",
+        "thistle",
+        "dandelion",
+        "axe_stone",
+        "axe_flint",
+        "axe_bronze",
+        "axe_iron",
+        "axe_black_metal",
+        "pickaxe_antler",
+        "pickaxe_bronze",
+        "pickaxe_iron",
+        "pickaxe_black_metal",
+        "club",
+        "knife_flint",
+        "spear_flint",
+        "sword_bronze",
+        "mace_bronze",
+        "sword_iron",
+        "mace_iron",
+        "sword_silver"
+      ],
+      "description": "What you take from the player's inventory into your bag"
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999,
+      "description": "How many (1 if not said)"
+    }
+  }
+}

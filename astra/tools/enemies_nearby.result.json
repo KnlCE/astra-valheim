@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "count",
+    "boss_near"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "boss_near": {
+      "type": "boolean"
+    },
+    "nearest_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "nearest": {
+      "type": "string",
+      "enum": [
+        "neck",
+        "greyling",
+        "greydwarf",
+        "greydwarfbrute",
+        "greydwarfshaman",
+        "troll",
+        "skeleton",
+        "skeletonpoison",
+        "ghost",
+        "draugr",
+        "draugrelite",
+        "blob",
+        "blobelite",
+        "leech",
+        "wraith",
+        "surtling",
+        "abomination",
+        "wolf",
+        "fenring",
+        "drake",
+        "stonegolem",
+        "ulv",
+        "bat",
+        "cultist",
+        "goblin",
+        "goblinbrute",
+        "goblinshaman",
+        "deathsquito",
+        "blobtar",
+        "serpent",
+        "seeker",
+        "seekerbrute",
+        "tick",
+        "gjall",
+        "dvergr",
+        "charred",
+        "morgen",
+        "fallenvalkyrie",
+        "volture",
+        "bonemaw",
+        "asksvin",
+        "boar",
+        "lox",
+        "eikthyr",
+        "gdking",
+        "bonemass",
+        "dragon",
+        "goblinking",
+        "seekerqueen",
+        "fader",
+        "other"
+      ]
+    },
+    "nearest_stars": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9
+    },
+    "nearest_faction": {
+      "type": "string",
+      "enum": [
+        "forest_monsters",
+        "undead",
+        "demon",
+        "mountain_monsters",
+        "sea_monsters",
+        "plains_monsters",
+        "boss",
+        "mistlands_monsters",
+        "dverger",
+        "deep_north",
+        "animals",
+        "other"
+      ]
+    }
+  }
+}
