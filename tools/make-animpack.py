@@ -68,9 +68,20 @@ bundle = {
     "schema": 5,
 }
 
+def entry(name):
+    """A regular file's entry, the same on every host: Unix mode 0100644 (S_IFREG | 0644) and a fixed
+    date. `writestr` with a bare name writes 0600 with no file type, which Astra's games catalogue
+    reads as a link and refuses."""
+    info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    info.compress_type = zipfile.ZIP_DEFLATED
+    return info
+
+
 tmp = out + ".part"
 with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-    z.writestr("animpack.toml", raw)
-    z.writestr("astrachar.json", json.dumps(bundle, indent=1, sort_keys=True) + "\n")
+    z.writestr(entry("animpack.toml"), raw)
+    z.writestr(entry("astrachar.json"), json.dumps(bundle, indent=1, sort_keys=True) + "\n")
 os.replace(tmp, out)
 print(f"make-animpack: {out} ({os.path.getsize(out)} bytes, {len(set(files))} engine clips named)")
