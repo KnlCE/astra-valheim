@@ -17,6 +17,7 @@ RUNNER=astra-gi.zip
 # release   Astra.Unity.Sdk.<release>.nupkg                                    the runner zip
 case "$VERSION" in
   *-dev) echo "fetch.sh: Astra '$VERSION' is not released: tools/dev-sdk.sh builds it from an astra-bepinex checkout (never for a release)" >&2; exit 1 ;;
+  0.10.0) SDK_SHA256=c4f157823f04fa7dc17a2ab1c6f0849c808fa94973cf35f203a6fde11350c0f6; RUNNER_SHA256=c7ea81f88663cdce701f42220e045e773e6e8c8b9c30ab3563b05ecd19bd39f1 ;;
   0.9.0) SDK_SHA256=9f91b61d0cb767f328f36b091320a550175e58eb4873eb65d66f04bae1c94eb5; RUNNER_SHA256=b5ab5e2dad288e7490617b48eab0ca19488bbd4db4510044a660564e97a752c8 ;;
   0.8.1) SDK_SHA256=46caca2886458fd2952bb8f28daee23825f35b8ffe5f04dd335ad5800f492768; RUNNER_SHA256=1ea3ef142e718afeffc9bbbc9dfab12e04a14d657d97524d9e7ba2225789a687 ;;
   *) echo "fetch.sh: no digests for Astra '$VERSION' (AstraVersion in AstraValheim.csproj): add its line to this script's table" >&2; exit 1 ;;

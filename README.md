@@ -47,7 +47,7 @@ With Astra Link (AstraPlugins `spec/games/link-v1.md`), Astra's AI can act in th
 happens in it. It is off until you switch it on for Valheim in Astra, and only what you switch on is
 granted: "AI may act" for the tools and the voice key, "Tell Astra what happens" for the context and
 the events. It needs a game integration installed from Astra's signed catalogue and a foundation that
-has Link (0.9.0, not released yet); without them the integration plays presentation-only.
+has Link (0.9.0 or newer); without them the integration plays presentation-only.
 
 Everything stays on your machine, and what the game tells the AI is facts (names from the schemas in
 `astra/`, numbers, booleans), never text from the game or from another player. Most tools change

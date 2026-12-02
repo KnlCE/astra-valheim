@@ -5,7 +5,7 @@ schema = 1
 [integration]                      # metadata: shown to the player, never acted on
 id = "knlce.valheim"
 name = "Astra for Valheim"
-version = "0.2.9"                  # = <Version> in AstraValheim.csproj and version in astra-item.toml
+version = "0.2.10"                  # = <Version> in AstraValheim.csproj and version in astra-item.toml
 authors = ["KnlCE"]
 license = "MIT"                    # = LICENSE
 # The repository whose releases carry astra-gi.zip: this one, built and attested by
@@ -13,7 +13,7 @@ license = "MIT"                    # = LICENSE
 # (`source.repo`), so it must name exactly the repository the release is in.
 repo = "https://github.com/KnlCE/astra-valheim"
 # [integration.mods] (play together with the player's own BepInEx, docs/GAME-INTEGRATION-
-# MANIFEST.md section 7 in astra-bepinex) is not here yet. The pinned foundation (0.9.0) ships chain/,
+# MANIFEST.md section 7 in astra-bepinex) is not here yet. The pinned foundation (0.10.0) ships chain/,
 # so it can be added; until it is, the launcher installs only what the [[files]] rules below name.
 
 # The one file the game loads this integration through: Doorstop's winhttp.dll, which the
