@@ -5,7 +5,7 @@ schema = 1
 [integration]                      # metadata: shown to the player, never acted on
 id = "knlce.valheim"
 name = "Astra for Valheim"
-version = "0.2.10"                  # = <Version> in AstraValheim.csproj and version in astra-item.toml
+version = "0.2.11"                  # = <Version> in AstraValheim.csproj and version in astra-item.toml
 authors = ["KnlCE"]
 license = "MIT"                    # = LICENSE
 # The repository whose releases carry astra-gi.zip: this one, built and attested by
@@ -15,6 +15,12 @@ repo = "https://github.com/KnlCE/astra-valheim"
 # [integration.mods] (play together with the player's own BepInEx, docs/GAME-INTEGRATION-
 # MANIFEST.md section 7 in astra-bepinex) is not here yet. The pinned foundation (0.10.0) ships chain/,
 # so it can be added; until it is, the launcher installs only what the [[files]] rules below name.
+
+# What the Astra Workshop shows about this integration: one line per language, plain text, at most 600
+# characters each. en is required; a language not listed here shows en.
+[integration.description]
+en = 'Follows you, sails with you on your ship, waits where you leave her or comes when called. On request she chops wood, mines stone and ore, fights for you or guards you. Knows recipes, creatures and bosses, says how long until night, marks places on your map. In Games turn on "AI may act"; gathering and fighting also need "She may act in the game".'
+ru = "Ходит за тобой, плывёт с тобой на корабле, ждёт на месте или подходит по зову. По просьбе рубит лес, добывает камень и руду, дерётся за тебя или охраняет тебя. Знает рецепты, существ и боссов, скажет, сколько до ночи, и отметит место на карте. Включи в «Играх» «ИИ может действовать»; сбор и бой — ещё «Она может действовать в игре»."
 
 # The one file the game loads this integration through: Doorstop's winhttp.dll, which the
 # [[game_files]] row below places beside the game's program. A game loads a DLL of that name by
