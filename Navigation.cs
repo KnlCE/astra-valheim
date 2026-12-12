@@ -67,63 +67,88 @@ namespace AstraValheim
             return Valheim.Call(GetPathM, pf, false, from, to, path, Walker, true, true, false) && path.Count > 0;
         }
 
+        // Her gait (the SDK's Gait: a person's speed-up, stop and turn), one for her whatever she walks for:
+        // from a job back to you she carries on the step she was in, not from standing. After a frame nothing
+        // here stepped her (she stood in reach, the follower had her), she sets off from standing again.
+        static Gait gait;
+        static int steppedAt = -10;
+
+        /// <summary>A corner on the way is passed within this, metres: her gait turns in an arc and need not
+        /// touch it.</summary>
+        const float PassWithin = 0.4f;
+
         /// <summary>Walk her along <paramref name="path"/> from corner <paramref name="corner"/> at
-        /// <paramref name="pace"/> metres a second this frame: feet on the ground, facing her way. She is not
-        /// a body in the game's physics: the path is what keeps her out of walls and water.</summary>
+        /// <paramref name="pace"/> metres a second this frame, by her gait (<see cref="Gait"/>: she picks up
+        /// speed, slows into a sharp turn and into a stop at the path's end): feet on the ground, facing her
+        /// way. <paramref name="corner"/> reaches the path's length once she stands at its end. She is not a
+        /// body in the game's physics: the path is what keeps her out of walls and water.</summary>
         public static void Walk(FrameContext f, List<Vector3> path, ref int corner, float pace)
         {
             var her = f.Her;
-            var p = her.Position;
-            float left = pace * f.DeltaTime;
-            var dir = Vector3.zero;
-            while (left > 0 && corner < path.Count)
+            var at = her.Position;
+            Continue(her);
+            while (corner < path.Count - 1 && Passed(path, corner, at)) corner++;
+            if (corner >= path.Count)
             {
-                var c = path[corner];
-                var flat = new Vector3(c.x - p.x, 0, c.z - p.z);
-                float d = flat.magnitude;
-                if (d <= left)
-                {
-                    p = c;
-                    left -= d;
-                    corner++;
-                    if (d > 0.001f) dir = flat / d;
-                }
-                else
-                {
-                    dir = flat / d;
-                    p += dir * left;
-                    p.y = Mathf.Lerp(p.y, c.y, left / d);
-                    left = 0;
-                }
+                gait.Stop();
+                return;
             }
-            Place(f, p, dir);
+            var c = path[corner];
+            bool last = corner == path.Count - 1;
+            var step = gait.Walk(at, c, pace, f.DeltaTime, stopThere: last);
+            var p = at + step;
+            float d = Flat(c - at);
+            if (d > 1e-3f) p.y = Mathf.Lerp(at.y, c.y, Mathf.Clamp01(step.magnitude / d));
+            if (last && Flat(c - p) <= Gait.ArrivedWithin && gait.Speed < 0.2f) corner = path.Count;
+            Place(f, p, gait.Speed > 0.05f ? gait.Direction : new Vector3(c.x - p.x, 0, c.z - p.z));
         }
 
         /// <summary>One frame straight toward <paramref name="to"/> (a few metres, where the mesh has no
-        /// path yet: a creature that moves faster than its path is made), stopping at a wall or a ledge.</summary>
+        /// path yet: a creature that moves faster than its path is made) by her gait, slowing into a stop
+        /// there; she stops at a wall or a ledge.</summary>
         public static void Straight(FrameContext f, Vector3 to, float pace)
         {
             var her = f.Her;
-            var flat = to - her.Position;
-            flat.y = 0;
-            float d = flat.magnitude;
-            if (d < 0.05f) return;
-            var dir = flat / d;
-            float step = Mathf.Min(d, pace * f.DeltaTime);
-            if (f.Raycast(her.Position + Vector3.up * 0.5f, dir, step + 0.3f, out _) ||
-                f.Raycast(her.Position + Vector3.up * 1.2f, dir, step + 0.3f, out _))
+            var at = her.Position;
+            Continue(her);
+            var step = gait.Walk(at, to, pace, f.DeltaTime, stopThere: true);
+            float s = step.magnitude;
+            if (s > 1e-4f)
             {
-                f.Hold(to);
-                return;
+                var dir = step / s;
+                if (f.Raycast(at + Vector3.up * 0.5f, dir, s + 0.3f, out _) ||
+                    f.Raycast(at + Vector3.up * 1.2f, dir, s + 0.3f, out _) ||
+                    !f.GroundBelow(at + step + Vector3.up * 1.5f, 3f, out _))
+                {
+                    gait.Stop();
+                    f.Hold(to);
+                    return;
+                }
             }
-            var next = her.Position + dir * step;
-            if (!f.GroundBelow(next + Vector3.up * 1.5f, 3f, out _))
-            {
-                f.Hold(to);
-                return;
-            }
-            Place(f, next, dir);
+            else if (Flat(to - at) <= Gait.ArrivedWithin) return;
+            Place(f, at + step, gait.Speed > 0.05f ? gait.Direction : new Vector3(to.x - at.x, 0, to.z - at.z));
         }
+
+        static void Continue(Her her)
+        {
+            int frame = Time.frameCount;
+            if (frame != steppedAt && frame != steppedAt + 1) gait = Gait.Standing(her.Facing);
+            steppedAt = frame;
+        }
+
+        /// <summary>Corner <paramref name="i"/> is behind her: within <see cref="PassWithin"/>, or gone past
+        /// along the leg into it (within a metre: her arc swung round it).</summary>
+        static bool Passed(List<Vector3> path, int i, Vector3 at)
+        {
+            var c = path[i];
+            float d = Flat(c - at);
+            if (d < PassWithin) return true;
+            if (i == 0 || d > 1f) return false;
+            var prev = path[i - 1];
+            return (at.x - c.x) * (c.x - prev.x) + (at.z - c.z) * (c.z - prev.z) > 0;
+        }
+
+        static float Flat(Vector3 v) => new Vector3(v.x, 0, v.z).magnitude;
 
         static void Place(FrameContext f, Vector3 p, Vector3 dir)
         {
