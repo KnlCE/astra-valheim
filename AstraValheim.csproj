@@ -17,7 +17,7 @@
     <BepInExPluginName>Astra for Valheim</BepInExPluginName>
     <!-- This integration's version: keep it equal to [integration].version in astra-gi.toml and
          version in astra-item.toml (the release workflow checks all three against the tag). -->
-    <Version>0.2.11</Version>
+    <Version>0.2.12</Version>
     <SteamAppId>892970</SteamAppId>
     <!-- The Astra foundation release this builds against: its SDK, and (tools/fetch.sh) the
          foundation and BepInEx that astra-gi.zip bundles. A newer one: see tools/fetch.sh.
