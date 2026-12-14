@@ -79,7 +79,7 @@ namespace AstraValheim
 
         /// <summary>Walk her along <paramref name="path"/> from corner <paramref name="corner"/> at
         /// <paramref name="pace"/> metres a second this frame, by her gait (<see cref="Gait"/>: she picks up
-        /// speed, slows into a sharp turn and into a stop at the path's end): feet on the ground, facing her
+        /// speed, slows before each corner as much as its turn needs and into a stop at the path's end): feet on the ground, facing her
         /// way. <paramref name="corner"/> reaches the path's length once she stands at its end. She is not a
         /// body in the game's physics: the path is what keeps her out of walls and water.</summary>
         public static void Walk(FrameContext f, List<Vector3> path, ref int corner, float pace)
@@ -95,7 +95,7 @@ namespace AstraValheim
             }
             var c = path[corner];
             bool last = corner == path.Count - 1;
-            var step = gait.Walk(at, c, pace, f.DeltaTime, stopThere: last);
+            var step = gait.Walk(at, c, last ? pace : CornerPace(at, c, path[corner + 1], pace), f.DeltaTime, stopThere: last);
             var p = at + step;
             float d = Flat(c - at);
             if (d > 1e-3f) p.y = Mathf.Lerp(at.y, c.y, Mathf.Clamp01(step.magnitude / d));
@@ -127,6 +127,22 @@ namespace AstraValheim
             }
             else if (Flat(to - at) <= Gait.ArrivedWithin) return;
             Place(f, at + step, gait.Speed > 0.05f ? gait.Direction : new Vector3(to.x - at.x, 0, to.z - at.z));
+        }
+
+        /// <summary>The pace she may keep toward corner <paramref name="c"/> of a path that turns on to
+        /// <paramref name="next"/> there: her gait turns in an arc, so a fast turn would swing her a metre off
+        /// the path, through the doorpost or the tree the corner goes round. She slows so that she can take
+        /// the turn by the corner: about 3 m/s where it goes on straight, 0.5 m/s at a turn back.</summary>
+        static float CornerPace(Vector3 at, Vector3 c, Vector3 next, float pace)
+        {
+            var inWay = new Vector3(c.x - at.x, 0, c.z - at.z);
+            var outWay = new Vector3(next.x - c.x, 0, next.z - c.z);
+            if (inWay.sqrMagnitude < 1e-6f || outWay.sqrMagnitude < 1e-6f) return pace;
+            float cosTurn = Vector3.Dot(inWay.normalized, outWay.normalized);
+            float k = (1 + cosTurn) / 2;
+            float turnSpeed = 0.5f + 2.5f * k * k;
+            float a = gait.ArriveSpeed(inWay.magnitude);
+            return Mathf.Min(pace, Mathf.Sqrt(a * a + turnSpeed * turnSpeed));
         }
 
         static void Continue(Her her)
