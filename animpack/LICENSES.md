@@ -8,7 +8,7 @@ source and licence in `src/config/builtin/animations/game-moves.LICENSE.txt` the
 |---|---|---|---|
 | `ual_work.glb` | `TreeChopping_Loop` (started at the wind-up: `tools/roll-clip.py`, 20 frames), `Farm_Harvest`, `Walk_Carry_Loop` | Quaternius, *Universal Animation Library 2*, Standard (free) download, `UAL2_Standard.glb` (no root motion), cut to the skeleton and these clips | CC0 1.0 (public domain) |
 | `ual_fight.glb` | `Sword_Attack`, `Punch_Cross`, `Idle_Loop` | Quaternius, *Universal Animation Library*, Standard (free) download, `UAL1_Standard.glb` (no root motion), cut the same way | CC0 1.0 (public domain) |
-| `sit_floor_start.fbx`, `sit_floor.fbx`, `sit_floor_end.fbx` | `@KA_Idle46_SitFloor_Start` / `_Loop` / `_End` | KAWAII Animations, bought by the owner (the set Astra's built-in pack is made of) | inside the product only |
+| `sit_floor_start.fbx`, `sit_floor.fbx`, `sit_floor_end.fbx` | `@KA_Idle46_SitFloor_Start` / `_Loop` / `_End` | KAWAII Animations, licensed for Astra (the set Astra's built-in pack is made of) | inside the product only |
 | `sleep_start.fbx`, `sleep.fbx`, `sleep_end.fbx` | `@KA_Sleep_Start`, `@KA_Sleep_BendOneKnee_Loop`, `@KA_Sleep_End` | the same | the same |
 | `surprise.fbx` | `@KA_Idle69_Surprise2` | the same | the same |
 | `stance_fists.fbx`, `stance_blade.fbx` | `@KA_Combat_BareHands_Idle01`, `@KA_Combat_OHSword01_Idle01` | the same | the same |

@@ -49,7 +49,7 @@ skill = "astra/SKILL.md"
 knowledge = "astra/knowledge"
 knowledge_licence = "CC0-1.0"
 # No talk: the person speaks to her through Astra's own chat, voice key or wake word, never a key in
-# the game (the owner's decision, 2026-11-18; link-v1.md §5 "Voice key": a turn a talk opened is the
+# the game (a decision for this integration; link-v1.md §5 "Voice key": a turn a talk opened is the
 # game's, not the person's).
 
 [[integration.link.tools]]

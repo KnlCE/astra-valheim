@@ -18,7 +18,7 @@ UnityEngine*.dll
 Unity.*.dll
 *.astrapack
 *.astrapack.part
-# The owner's bought KAWAII Animations clips: never in git (they live compiled into the companion
+# Licensed KAWAII Animations clips: never in git (they live compiled into the companion
 # engine only; animpack/LICENSES.md). Kept as a guard against a stray copy.
 animpack/clips/ka_*
 @KA_*

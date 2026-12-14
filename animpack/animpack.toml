@@ -74,7 +74,7 @@ file   = "builtin:nayu-anims/ual_fight.glb"
 source = "Punch_Cross"
 fade   = 0.12
 
-# KAWAII Animations (bought by the owner, compiled into the engine; LICENSES.md): down onto the ground and up again.
+# KAWAII Animations (licensed, compiled into the engine; LICENSES.md): down onto the ground and up again.
 [[clips]]
 name = "vh_sit_down"
 file = "builtin:nayu-anims/sit_floor_start.fbx"
