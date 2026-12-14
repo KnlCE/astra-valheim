@@ -134,7 +134,7 @@ namespace AstraValheim
             if (!bag.HasRoomFor(item)) return LinkRefusal.BagFull;
             // The first is what is nearest to YOU: you stand where you want it done ("chop this tree").
             // After it, what is nearest to her, where the work is.
-            first = Nearest(item, player, player, new HashSet<int>(), out tier, out var refusal);
+            first = Nearest(item, player, player, new HashSet<int>(), false, out tier, out var refusal);
             return first == null ? refusal : null;
         }
 
@@ -218,7 +218,7 @@ namespace AstraValheim
                 Finish(End.bag_full);
                 return;
             }
-            var next = Nearest(what, player.Feet, her.Position, skip, out _, out var refusal);
+            var next = Nearest(what, player.Feet, her.Position, skip, toolBroke, out _, out var refusal);
             if (next == null)
             {
                 Finish(refusal == LinkRefusal.NoTool ? (toolBroke ? End.tool_broken : End.no_tool)
@@ -455,9 +455,10 @@ namespace AstraValheim
         /// The nearest thing that gives <paramref name="item"/> within <see cref="SearchReach"/> of you and
         /// that she can work now: what lies near her first, then the nearest of all. Null and the refusal
         /// when there is none: nothing gives it here (unknown_target), or her tools cannot (no_tool,
-        /// tool_too_weak).
+        /// tool_too_weak). <paramref name="broke"/>: her tool broke in the running job; a new job's check
+        /// passes false, else one broken axe would refuse every job after it, even what her hands gather.
         /// </summary>
-        Source Nearest(Items.Item item, Vector3 player, Vector3 her, HashSet<int> skipped, out int tier, out string refusal)
+        Source Nearest(Items.Item item, Vector3 player, Vector3 her, HashSet<int> skipped, bool broke, out int tier, out string refusal)
         {
             tier = -1;
             refusal = LinkRefusal.UnknownTarget;
@@ -466,7 +467,7 @@ namespace AstraValheim
             // else lying there; then any piece of it, but never by a building (what lies in a base is yours).
             var drops = Sources.DropsAround(her, NearReach, item, skipped);
             var lying = Closest(FromSites(new List<Source>(drops)), her);
-            if (lying == null && !toolBroke)
+            if (lying == null && !broke)
                 lying = Closest(drops.FindAll(d => !Sources.NearBuildings(d)), her);
             if (lying != null)
             {
@@ -475,7 +476,7 @@ namespace AstraValheim
             }
             // Her tool broke in this job: what fell where she worked is picked up (above), and then she comes
             // back to say so (tool_broken), rather than wander off for what her hands alone can gather.
-            if (toolBroke)
+            if (broke)
             {
                 refusal = LinkRefusal.NoTool;
                 return null;
