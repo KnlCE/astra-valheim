@@ -31,6 +31,9 @@ namespace AstraValheim
         /// <summary>Her height as a share of your Viking's standing height.</summary>
         const float HeightShare = 0.92f;
 
+        /// <summary>The floor of her light's band at night (<see cref="GameIntegration.UseLook"/>).</summary>
+        const float LookFloor = 0.20f;
+
         ValheimLink valheimLink;
 
         void Awake()
@@ -45,6 +48,12 @@ namespace AstraValheim
             astra.UsePlayer(_ => ValheimPlayer.Locate());
             astra.UseCamera(() => ValheimWorld.Camera);
             if (ValheimWorld.KnowsTheSun) astra.UseSun(() => ValheimWorld.Sun);
+            // How dim she gets where Valheim's light says darkness: the floor of the band her light is held in
+            // (UseLook), the engine's own 0.20 unless the config file says otherwise.
+            var lookFloor = Config.Bind("Look", "Floor", LookFloor,
+                "How dim Astra gets in Valheim's darkness (0.05-0.40; the engine's own floor is 0.20). Read again while you play.");
+            astra.UseLook(lookFloor.Value);
+            lookFloor.SettingChanged += (sender, args) => astra.UseLook(lookFloor.Value);
             var greeting = new Greeting(HeightShare);
             var orders = new Orders();
             var bag = new HerBag();
