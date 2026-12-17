@@ -17,13 +17,13 @@
     <BepInExPluginName>Astra for Valheim</BepInExPluginName>
     <!-- This integration's version: keep it equal to [integration].version in astra-gi.toml and
          version in astra-item.toml (the release workflow checks all three against the tag). -->
-    <Version>0.2.13</Version>
+    <Version>0.2.14</Version>
     <SteamAppId>892970</SteamAppId>
     <!-- The Astra foundation release this builds against: its SDK, and (tools/fetch.sh) the
          foundation and BepInEx that astra-gi.zip bundles. A newer one: see tools/fetch.sh.
          0.9.0 is the first with Astra Link (GameIntegration.Link); 0.10.0 brings the lively follow;
-         0.11.0 the SDK's Gait (her own walks) and footing. -->
-    <AstraVersion>0.11.0</AstraVersion>
+         0.11.0 the SDK's Gait (her own walks) and footing; 0.11.3 her run's ceiling (Gait.Top); 0.11.4 her light's straight line (UseLook's slope). -->
+    <AstraVersion>0.11.4</AstraVersion>
     <!-- packages.lock.json pins every package by content hash; commit it. CI restores locked. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>

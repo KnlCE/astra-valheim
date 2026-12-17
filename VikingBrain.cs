@@ -36,7 +36,8 @@ namespace AstraValheim
 
         /// <summary>Walking up to you, she stops this close, metres.</summary>
         const float ArriveDistance = 1.6f;
-        /// <summary>Her pace walking up to you, metres a second.</summary>
+        /// <summary>Her pace walking up to you, metres a second; never past her run (<see cref="Gait.Top"/>):
+        /// this walk moves her itself, not by a gait, so nothing else holds it to that.</summary>
         const float WalkSpeed = 2.5f;
 
         readonly Greeting greeting;
@@ -179,7 +180,7 @@ namespace AstraValheim
                 return false;
             }
             var dir = to / dist;
-            float step = Mathf.Min(dist - ArriveDistance + 0.05f, WalkSpeed * f.DeltaTime);
+            float step = Mathf.Min(dist - ArriveDistance + 0.05f, Mathf.Min(WalkSpeed, Gait.Top) * f.DeltaTime);
             if (f.Raycast(her.Position + Vector3.up * 0.5f, dir, step + 0.3f, out _) ||
                 f.Raycast(her.Position + Vector3.up * 1.2f, dir, step + 0.3f, out _))
                 return true;

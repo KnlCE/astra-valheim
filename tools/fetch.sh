@@ -17,6 +17,8 @@ RUNNER=astra-gi.zip
 # release   Astra.Unity.Sdk.<release>.nupkg                                    the runner zip
 case "$VERSION" in
   *-dev) echo "fetch.sh: Astra '$VERSION' is not released: tools/dev-sdk.sh builds it from an astra-bepinex checkout (never for a release)" >&2; exit 1 ;;
+  0.11.4) SDK_SHA256=fc214fc9a75ee6bde35969b6a6ccd3caca6dd57494171133e4dd16cba5969214; RUNNER_SHA256=68a83097b09735c2afc76b33a72e4d5eef8aa8bf574e4771b8a3f3057ab4e487 ;;
+  0.11.3) SDK_SHA256=d1bc4694a9ed84a2957adf0faea4cae3bb065750c69b38d8956660f2d4f1fc98; RUNNER_SHA256=198bda24256b350a9a34daf8c24b6e5c67d4a302807e0e89ddd0a265b4b8006e ;;
   0.11.0) SDK_SHA256=6be3e2f75aa600ed1067f106fdf2ef130deb2c23d7de432274835b2333623100; RUNNER_SHA256=0c2a6c85dab28cfb4425e6a31d5d01436ee0993b3910b360d4f56058799b004c ;;
   0.10.0) SDK_SHA256=c4f157823f04fa7dc17a2ab1c6f0849c808fa94973cf35f203a6fde11350c0f6; RUNNER_SHA256=c7ea81f88663cdce701f42220e045e773e6e8c8b9c30ab3563b05ecd19bd39f1 ;;
   0.9.0) SDK_SHA256=9f91b61d0cb767f328f36b091320a550175e58eb4873eb65d66f04bae1c94eb5; RUNNER_SHA256=b5ab5e2dad288e7490617b48eab0ca19488bbd4db4510044a660564e97a752c8 ;;

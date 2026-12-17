@@ -31,6 +31,13 @@ namespace AstraValheim
         /// <summary>Her height as a share of your Viking's standing height.</summary>
         const float HeightShare = 0.92f;
 
+        /// <summary>The floor of her light's band (<see cref="GameIntegration.UseLook"/>): the dimmest she gets.</summary>
+        const float LookFloor = 0.05f;
+
+        /// <summary>Her light's straight line (<see cref="GameIntegration.UseLook"/>): her level per unit of
+        /// Valheim's light, so its night dims her as far as it dims the world; 0 = the engine's curve.</summary>
+        const float LookSlope = 0.42f;
+
         ValheimLink valheimLink;
 
         void Awake()
@@ -45,6 +52,21 @@ namespace AstraValheim
             astra.UsePlayer(_ => ValheimPlayer.Locate());
             astra.UseCamera(() => ValheimWorld.Camera);
             if (ValheimWorld.KnowsTheSun) astra.UseSun(() => ValheimWorld.Sun);
+            // Her light follows Valheim's: the floor of the band it is held in, and a straight line from it
+            // (UseLook) instead of the engine's curve, which kept her nearly as bright at night as by day.
+            var lookFloor = Config.Bind("Look", "Floor", LookFloor,
+                "How dim Astra gets in Valheim's darkness (0.05-0.40; the engine's own floor is 0.20). Read again while you play.");
+            var lookSlope = Config.Bind("Look", "Slope", LookSlope,
+                "How her light follows Valheim's: her brightness per unit of the world's light, a straight line from the floor " +
+                "(0.05-2.0), so the night dims her as much as it dims the world; 0 = the engine's curve. Read again while you play.");
+            void Look()
+            {
+                if (lookSlope.Value > 0f) astra.UseLook(lookFloor.Value, 1.40f, lookSlope.Value);
+                else astra.UseLook(lookFloor.Value);
+            }
+            Look();
+            lookFloor.SettingChanged += (sender, args) => Look();
+            lookSlope.SettingChanged += (sender, args) => Look();
             var greeting = new Greeting(HeightShare);
             var orders = new Orders();
             var bag = new HerBag();

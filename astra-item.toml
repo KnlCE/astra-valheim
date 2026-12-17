@@ -2,9 +2,9 @@
 # after the current registry wave; until then this file documents what the item is).
 id = "knlce.valheim"
 kind = "game-integration"
-version = "0.2.13"
+version = "0.2.14"
 name = "Astra for Valheim"
-requires = [{ id = "astra.unity-foundation", range = ">=0.8.1, <1" }]   # = AstraVersion in the .csproj
+requires = [{ id = "astra.unity-foundation", range = ">=0.11.4, <1" }]   # = AstraVersion in the .csproj
 
 [target]
 game = { steam_appid = 892970, product = "Valheim" }
