@@ -200,8 +200,8 @@ name this plugin reads was found` or the list of what this build lacks.
 1. Bump the version in three places: `<Version>` in `AstraValheim.csproj`, `[integration].version`
    in `astra-gi.toml`, `version` in `astra-item.toml`.
 2. Commit, then tag and push: `git tag v0.1.0 && git push origin v0.1.0`.
-   `.github/workflows/release.yml` builds `astra-gi.zip`, attests it and attaches it to the tag's
-   release.
+   `.github/workflows/release.yml` builds `astra-gi.zip`, attests it and attaches it to a DRAFT
+   release of the tag. Publish that by hand (`gh release edit v0.1.0 --draft=false`).
 
 A tag is final: Astra records each tag's zip by its digest. To fix anything, publish a new tag.
 
