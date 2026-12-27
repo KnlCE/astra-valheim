@@ -49,6 +49,9 @@ namespace AstraValheim
             astra.Defaults.GroundLayers = "Default,static_solid,Default_small,piece,terrain,vehicle";
             // Vikings sprint, ride and sail: let her fall a little further behind before she appears.
             astra.Defaults.TeleportDistance = 40f;
+            // The floor and the slope below were set by the picture as Valheim shows it, its image effects in it:
+            // her light following the effects too (foundation 0.11.6) would count them twice.
+            astra.Defaults.MatchEffects = false;
             astra.UsePlayer(_ => ValheimPlayer.Locate());
             astra.UseCamera(() => ValheimWorld.Camera);
             if (ValheimWorld.KnowsTheSun) astra.UseSun(() => ValheimWorld.Sun);
