@@ -197,7 +197,7 @@ namespace AstraValheim
                 f.Hold(player.Feet);
                 return true;
             }
-            switch (pause.Step(f.Alarm != null && phase != Phase.Return))
+            switch (pause.Step(f.Alarm != null && phase != Phase.Return, Gathered, now))
             {
                 case WorkPause.Turn.PutDown:
                     pausedAt = now;
