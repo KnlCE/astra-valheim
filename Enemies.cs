@@ -148,6 +148,20 @@ namespace AstraValheim
             return foes;
         }
 
+        /// <summary>The creatures that would fight <paramref name="viking"/> (as <see cref="Around"/> counts them),
+        /// for the foundation's rule of warning (<see cref="GameIntegration.UseMonsters"/>): it asks which of
+        /// them she sees.</summary>
+        public static void List(List<Monster> list, Component viking)
+        {
+            if (viking == null || !(Valheim.Call<object>(GetAllCharacters, null, null) is IList all)) return;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (!(all[i] is Component c) || c == null || !c.gameObject.activeInHierarchy) continue;
+                if (IsPlayer.Call(c) || IsDead.Call(c) || IsTamed.Call(c) || !Fights(c, viking, FactionMember.Get(c))) continue;
+                list.Add(new Monster(c, Centre(c)));
+            }
+        }
+
         /// <summary>It is there and alive (false for one destroyed: Unity's null).</summary>
         public static bool Alive(Component c) => c != null && c.gameObject.activeInHierarchy && !IsDead.Call(c);
 

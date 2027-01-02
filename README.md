@@ -79,6 +79,9 @@ the game refuses them (`not_alone`) anywhere but a world you host alone.
   nearest one, or has her guard you until you say stop: with her own weapon (an axe if she has no
   other), a novice's blow, only at what the game calls your enemy, never farther than 40 m from you;
   nothing in the game can hit her. `stop_work` ends any of it at once.
+- She notices a creature that would fight you within 10 m of her that nothing hides from her, says where it
+  is in a few ready words over her head (no AI, no voice), and keeps by you until it is gone; then she goes
+  on with her work. Once per creature, at most one warning in 20 seconds. Guarding you, she fights it.
 - You talk to her through Astra (chat, Astra's voice key), not in the game: Use on her only greets.
 
 `tools/check-link.py <AstraPlugins>` checks the declaration (`[integration.link]` and `astra/`)
