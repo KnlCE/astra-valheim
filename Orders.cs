@@ -40,6 +40,14 @@ namespace AstraValheim
 
         /// <summary>The words her AI says over her head (<c>say_bubble</c>); its anchor follows her.</summary>
         public readonly Bubble Said = new Bubble("words");
+        /// <summary>Her warning of a monster near her, in the same bubble of the game's.</summary>
+        public readonly Bubble Warned = new Bubble("warning");
+
+        /// <summary>A warning stays this long, seconds.</summary>
+        const float WarnedFor = 3.5f;
+
+        /// <summary>Shows <paramref name="words"/> over her head; false when the game's chat is not there.</summary>
+        public bool Warn(string words) => Warned.Show(words, HerHeight + 0.6f, WarnedFor);
 
         public void Follow()
         {

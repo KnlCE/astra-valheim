@@ -13,6 +13,8 @@ namespace AstraValheim
     /// works it with her best tool no faster than you would, picks up what falls into her bag
     /// (<see cref="HerBag"/>), and when she has enough, or there is nothing left, or her bag is full, comes
     /// back to you. <see cref="VikingBrain"/> carries out a frame of it every frame she is drawn.
+    /// <para>A monster near her (<see cref="FrameContext.Alarm"/>) makes it wait: she leaves it where it is, keeps
+    /// by you, and goes on with it once the monster is gone. What she gathered stays in her bag.</para>
     /// <para>It ends at once, wherever she is, when the game or Astra says so (<see cref="ValheimLink"/>:
     /// "stop", her permission gone, another player, your death, leaving the world), and on its own when you
     /// go farther from her than <see cref="Leash"/>. Main thread only.</para>
@@ -98,6 +100,8 @@ namespace AstraValheim
         readonly Dictionary<int, int> blows = new Dictionary<int, int>();
         float pathAt, targetSince, jobSince, nextSwing, blowAt = -1, seekAt, returnSince;
         bool toolBroke;
+        readonly WorkPause pause = new WorkPause();
+        float pausedAt;
 
         public Work(HerBag bag) => this.bag = bag;
 
@@ -151,6 +155,7 @@ namespace AstraValheim
             sites.Clear();
             blows.Clear();
             toolBroke = false;
+            pause.Reset();
             jobSince = Time.time;
             Aim(first);
         }
@@ -171,6 +176,7 @@ namespace AstraValheim
                 if (tell) Over?.Invoke(End.stopped, Gathered);
             }
             Drop();
+            pause.Reset();
             phase = walkBack && !wasReturning ? Phase.Return : Phase.None;
             returnSince = Time.time;
             pathAt = -100;
@@ -178,8 +184,9 @@ namespace AstraValheim
 
         // ---- every frame --------------------------------------------------------------------------------
 
-        /// <summary>One frame of her work (<see cref="VikingBrain"/>, while <see cref="Active"/>).</summary>
-        public void Step(FrameContext f, PlayerInfo player)
+        /// <summary>One frame of her work (<see cref="VikingBrain"/>, while <see cref="Active"/>). False when the
+        /// frame is not its own: it waits while a monster alarms her (walking back to you, she walks on).</summary>
+        public bool Step(FrameContext f, PlayerInfo player)
         {
             float now = Time.time;
             // The game's own reasons, here too (ValheimLink.Step says them to Astra): never work on for a
@@ -188,7 +195,28 @@ namespace AstraValheim
             {
                 Stop(walkBack: false, tell: true);
                 f.Hold(player.Feet);
-                return;
+                return true;
+            }
+            switch (pause.Step(f.Alarm != null && phase != Phase.Return, Gathered, now))
+            {
+                case WorkPause.Turn.PutDown:
+                    pausedAt = now;
+                    path.Clear();
+                    blowAt = -1;
+                    if (phase == Phase.Swing || phase == Phase.Collect) phase = Phase.Walk; // back to it after
+                    pause.Down();
+                    PluginLog.Info("work: it waits: a monster is near");
+                    return false;
+                case WorkPause.Turn.Aside:
+                    return false;
+                case WorkPause.Turn.Resume:
+                    // The time she was away is not the job's.
+                    jobSince += now - pausedAt;
+                    targetSince += now - pausedAt;
+                    pathAt = -100;
+                    pathFails = 0;
+                    PluginLog.Info("work: it goes on");
+                    break;
             }
             if (phase != Phase.Return)
             {
@@ -203,6 +231,7 @@ namespace AstraValheim
                 case Phase.Collect: Collect(f); break;
                 case Phase.Return: Return(f, player); break;
             }
+            return true;
         }
 
         void Seek(FrameContext f, PlayerInfo player)

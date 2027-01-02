@@ -18,7 +18,9 @@ namespace AstraValheim
     /// <item>what her AI asks through Astra Link (<see cref="Orders"/>): wait where she stands, walk up
     /// to you, look at you or at the nearest enemy for a moment, follow again;</item>
     /// <item>her work for you (<see cref="Work"/>): while she gathers, or walks back with it, that is
-    /// all she does; and her fights (<see cref="Fight"/>): while she fights, that is all she does.</item>
+    /// all she does; and her fights (<see cref="Fight"/>): while she fights, that is all she does;</item>
+    /// <item>while a monster near alarms her (<see cref="FrameContext.Alarm"/>) her work waits and she keeps
+    /// by you; guarding you, she fights it instead.</item>
     /// </list>
     /// What any of that LOOKS like is her animation set's business (the facts in
     /// <see cref="Facts"/>).
@@ -76,7 +78,9 @@ namespace AstraValheim
             orders.HerPosition = her.Position;
             MapPins.Follow(her.Placed && ValheimPlayer.Local != null, her.Position);
             if (f.Player is PlayerInfo p && p.Height > 0) orders.HerHeight = p.Height * heightShare;
-            if (her.Placed) orders.Said.Place(her.Position);
+            if (!her.Placed) return;
+            orders.Said.Place(her.Position);
+            orders.Warned.Place(her.Position);
         }
 
         void Decide(FrameContext f)
@@ -100,13 +104,13 @@ namespace AstraValheim
                 Disembark(her);
                 return;
             }
-            if (work.Active)
+            if (work.Active && work.Step(f, player))
             {
                 Disembark(her);
-                work.Step(f, player);
                 return;
             }
             bool swimming = ValheimPlayer.Swimming;
+            bool wary = f.Alarm != null && !swimming && !fight.Active;
 
             var onShip = ValheimPlayer.Ship;
             if (onShip != null) lastSeenAboard = Time.time;
@@ -133,6 +137,11 @@ namespace AstraValheim
             }
             if (orders.Current == Orders.Mode.Come)
             {
+                if (wary && f.Wary())
+                {
+                    if (orders.ComeExpired) orders.Arrived();
+                    return;
+                }
                 if (orders.ComeExpired || WalkUp(f, player)) orders.Arrived();
                 return;
             }
@@ -144,6 +153,8 @@ namespace AstraValheim
                 else Stay(f, player.Feet);
                 return;
             }
+            // A monster near: by you, turned to it, until it is gone.
+            if (wary && f.Wary()) return;
             if (ValheimPlayer.Resting && Flat(player.Feet - her.Position) < RestingReach)
             {
                 f.Hold(player.Feet);

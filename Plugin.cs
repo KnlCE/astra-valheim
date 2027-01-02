@@ -78,6 +78,9 @@ namespace AstraValheim
             // Her weapon or tool in her right hand, at her hand bone in each picture of her (Hand).
             var hand = new Hand(astra, Config, Logger);
             astra.UseBrain(new VikingBrain(greeting, orders, work, fight, hand, HeightShare));
+            // A monster near her that she sees: she warns you once and keeps by you until it is gone (the
+            // foundation's rule, the same in every game). In a fight of hers there is nothing to warn of.
+            astra.UseMonsters(list => { if (!fight.Engaged) Enemies.List(list, ValheimPlayer.Local); }, orders.Warn);
             astra.OnFrame(new Facts(greeting, Logger).Step);
             valheimLink = new ValheimLink(astra, orders, bag, work, fight, Logger);
             Logger.LogInfo("Astra will travel Valheim with you");
